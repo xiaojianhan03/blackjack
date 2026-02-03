@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover"
+    />
+    <title>BlackJack Pro · 完整版(含语音长亮监听)</title>
+    <style>
+      :root {
+        --bg: #1a2332;
+        --card-bg: #2d3748;
+        --text: #fff;
+        --dim: #a0aec0;
+        --gold: #ffc107;
+        --green: #48bb78;
+        --red: #f56565;
+        --blue: #4299e1;
+        --accent: #38b2ac;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+        padding: 20px 15px calc(320px + env(safe-area-inset-bottom)) 15px;
+      }
+      .header {
+        text-align: center;
+        margin-bottom: 24px;
+      }
+      .status {
+        font-size: 54px;
+        font-weight: 1000;
+        letter-spacing: 4px;
+        margin-bottom: 12px;
+        color: var(--green);
+      }
+      .instruction {
+        font-size: 14px;
+        color: var(--dim);
+        font-weight: 700;
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .metric {
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 14px 10px;
+        text-align: center;
+      }
+      .metric .label {
+        font-size: 11px;
+        color: var(--dim);
+        font-weight: 800;
+        margin-bottom: 6px;
+      }
+      .metric .value {
+        font-size: 20px;
+        font-weight: 1000;
+        font-variant-numeric: tabular-nums;
+      }
+      .metric.highlight .value {
+        color: var(--gold);
+      }
+
+      .bet-guide {
+        background: linear-gradient(135deg, var(--card-bg) 0%, #1a202c 100%);
+        border: 2px solid var(--gold);
+        border-radius: 16px;
+        padding: 12px 15px;
+        margin-bottom: 18px;
+        text-align: center;
+      }
+      .bet-guide.hot {
+        border-color: var(--green);
+        box-shadow: 0 0 20px rgba(72, 187, 120, 0.25);
+      }
+      .bet-guide.danger {
+        border-color: var(--red);
+        box-shadow: 0 0 20px rgba(245, 101, 101, 0.25);
+      }
+      .bet-label {
+        font-size: 11px;
+        color: var(--dim);
+        font-weight: 800;
+        margin-bottom: 6px;
+      }
+      .bet-amount {
+        font-size: 24px;
+        font-weight: 1100;
+        color: var(--gold);
+        margin-bottom: 4px;
+        font-variant-numeric: tabular-nums;
+      }
+      .bet-guide.hot .bet-amount {
+        color: var(--green);
+      }
+      .bet-guide.danger .bet-amount {
+        color: var(--red);
+      }
+      .bet-note {
+        font-size: 11px;
+        color: var(--dim);
+        line-height: 1.3;
+      }
+
+      .section {
+        margin-bottom: 18px;
+      }
+      .section-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        padding: 0 5px;
+      }
+      .section-title h3 {
+        font-size: 12px;
+        color: var(--dim);
+        font-weight: 900;
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .section-title .info {
+        font-size: 12px;
+        color: var(--accent);
+        font-weight: 800;
+      }
+
+      .card-area {
+        background: var(--card-bg);
+        border-radius: 18px;
+        padding: 18px;
+        min-height: 92px;
+      }
+      .cards {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+      }
+      .card {
+        width: 52px;
+        height: 72px;
+        border-radius: 12px;
+        background: #1a202c;
+        border: 2px solid #4a5568;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 1100;
+        font-size: 22px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+      .card.empty {
+        background: transparent;
+        border: 2px dashed #4a5568;
+        color: #4a5568;
+        font-size: 32px;
+        font-weight: 500;
+      }
+
+      .decision-box {
+        background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+        border: 3px solid var(--green);
+        border-radius: 20px;
+        padding: 18px;
+        text-align: center;
+        margin: 18px 0;
+        box-shadow: 0 0 26px rgba(72, 187, 120, 0.18);
+      }
+      .decision-box.stand {
+        border-color: var(--red);
+        box-shadow: 0 0 26px rgba(245, 101, 101, 0.18);
+      }
+      .decision-box.double {
+        border-color: var(--blue);
+        box-shadow: 0 0 26px rgba(66, 153, 225, 0.18);
+      }
+      .decision-box.split {
+        border-color: var(--gold);
+        box-shadow: 0 0 26px rgba(255, 193, 7, 0.18);
+      }
+      .decision-action {
+        font-size: 38px;
+        font-weight: 1100;
+        letter-spacing: 2px;
+        margin-bottom: 6px;
+      }
+      .decision-detail {
+        font-size: 13px;
+        color: var(--dim);
+        line-height: 1.4;
+      }
+
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 8px;
+      }
+      .btn {
+        height: 50px;
+        border-radius: 14px;
+        border: none;
+        font-weight: 1000;
+        font-size: 15px;
+        background: var(--card-bg);
+        color: var(--text);
+      }
+      .btn.primary {
+        background: var(--accent);
+        color: #1a202c;
+      }
+      .btn.secondary {
+        background: #4a5568;
+      }
+      .btn:active {
+        transform: scale(0.97);
+        opacity: 0.9;
+      }
+
+      .keyboard {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: #0f1419;
+        padding: 14px 15px calc(18px + env(safe-area-inset-bottom));
+        border-top: 2px solid #2d3748;
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+      }
+      .kbd-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        padding: 0 5px;
+        font-size: 12px;
+        color: var(--dim);
+        font-weight: 800;
+        gap: 10px;
+      }
+      .kbd-info b {
+        color: var(--gold);
+      }
+      .kbd-badge {
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: #1a202c;
+        border: 1px solid #2d3748;
+        color: var(--dim);
+        font-size: 11px;
+        font-weight: 900;
+        white-space: nowrap;
+      }
+      .kbd-badge.on {
+        color: #1a202c;
+        background: var(--green);
+        border-color: var(--green);
+      }
+      .keys {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .key {
+        height: 56px;
+        border-radius: 14px;
+        border: none;
+        background: #2d3748;
+        color: var(--text);
+        font-weight: 1100;
+        font-size: 22px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      }
+      .key:active {
+        transform: scale(0.95);
+        opacity: 0.85;
+      }
+      .key.ace {
+        background: #ffc107;
+        color: #1a202c;
+      }
+      .key.ten {
+        background: #4299e1;
+        color: #fff;
+      }
+
+      .tools {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 8px;
+      }
+      .tool {
+        height: 44px;
+        border-radius: 12px;
+        border: none;
+        background: #2d3748;
+        color: var(--dim);
+        font-weight: 900;
+        font-size: 10px;
+        padding: 4px;
+        line-height: 1.2;
+      }
+      .tool.danger {
+        background: #742a2a;
+        color: #fc8181;
+      }
+      .tool.good {
+        background: #1f6f63;
+        color: #d7fff7;
+      }
+      .tool:active {
+        transform: scale(0.95);
+      }
+
+      .settings-btn {
+        position: fixed;
+        top: 15px;
+        right: 15px;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--card-bg);
+        border: none;
+        color: var(--text);
+        font-size: 22px;
+        z-index: 999;
+      }
+
+      .toast {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0.8);
+        background: rgba(0, 0, 0, 0.9);
+        color: #fff;
+        padding: 14px 20px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 800;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.2s;
+        z-index: 9999;
+        text-align: center;
+        max-width: 86vw;
+        line-height: 1.35;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.85);
+        z-index: 9998;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .modal.show {
+        display: flex;
+      }
+      .modal-content {
+        background: var(--card-bg);
+        border-radius: 20px;
+        padding: 22px;
+        max-width: 420px;
+        width: 100%;
+        max-height: 82vh;
+        overflow-y: auto;
+      }
+      .modal-title {
+        font-size: 18px;
+        font-weight: 1100;
+        margin-bottom: 14px;
+        text-align: center;
+      }
+      .setting-group {
+        margin-bottom: 16px;
+        padding: 14px;
+        background: #1a202c;
+        border-radius: 12px;
+      }
+      .setting-label {
+        font-size: 12px;
+        color: var(--dim);
+        margin-bottom: 8px;
+        font-weight: 800;
+      }
+      .setting-value {
+        font-size: 15px;
+        font-weight: 1000;
+        color: var(--gold);
+        margin-bottom: 10px;
+      }
+      input[type="range"] {
+        width: 100%;
+        height: 6px;
+        background: #4a5568;
+        border-radius: 3px;
+        outline: none;
+      }
+      .toggle-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .toggle-group input {
+        transform: scale(1.2);
+      }
+      .toggle-group label {
+        font-size: 13px;
+        color: var(--text);
+        font-weight: 800;
+      }
+      .btn-group {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .btn-small {
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid #4a5568;
+        background: #2d3748;
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 900;
+      }
+      .close-btn {
+        width: 100%;
+        height: 50px;
+        border-radius: 14px;
+        background: var(--accent);
+        border: none;
+        color: #1a202c;
+        font-weight: 1100;
+        font-size: 16px;
+        margin-top: 14px;
+      }
+      .help {
+        font-size: 12px;
+        color: var(--dim);
+        line-height: 1.45;
+      }
+      .help b {
+        color: var(--gold);
+      }
+      .mono {
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <button class="settings-btn" onclick="openSettings()">⚙️</button>
+
+    <div class="header">
+      <div class="status" id="mainStatus">READY</div>
+      <div class="instruction" id="mainInstruction">
+        输入：庄家1张 + 你至少2张｜可用“长亮监听”语音口令
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="label">TC</div>
+        <div class="value mono" id="tcDisplay">0.0</div>
+      </div>
+      <div class="metric">
+        <div class="label">RC</div>
+        <div class="value mono" id="rcDisplay">0</div>
+      </div>
+      <div class="metric highlight">
+        <div class="label">剩余副</div>
+        <div class="value mono" id="remDecks">8.0</div>
+      </div>
+      <div class="metric highlight">
+        <div class="label">可见度</div>
+        <div class="value mono" id="confDisplay">100%</div>
+      </div>
+    </div>
+
+    <div class="bet-guide" id="betGuideMain">
+      <div class="bet-label">💰 下注建议</div>
+      <div class="bet-amount mono" id="betAmountMain">1u (1元)</div>
+      <div class="bet-note" id="betNoteMain">Entry关 · 底注阶段</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <h3>Dealer</h3>
+        <span class="info" id="dealerInfo">等待1张</span>
+      </div>
+      <div class="card-area">
+        <div class="cards" id="dealerCards">
+          <div class="card empty">?</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <h3>You</h3>
+        <span class="info" id="playerInfo">等待至少2张</span>
+      </div>
+      <div class="card-area">
+        <div class="cards" id="playerCards">
+          <div class="card empty">+</div>
+          <div class="card empty">+</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="decision-box" id="decisionBox">
+      <div class="decision-action" id="decisionAction">READY</div>
+      <div class="decision-detail" id="decisionDetail">等待牌面…</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" onclick="playerStand()">停牌 → 庄家</button>
+      <button class="btn secondary" onclick="nextHand()">下一局</button>
+    </div>
+
+    <div class="keyboard">
+      <div class="kbd-info">
+        <span>输入卡牌：<b id="kbdTarget">庄家</b></span>
+        <span>阶段：<b id="kbdPhase">INIT</b></span>
+        <span class="kbd-badge" id="micBadge">🎙 语音关闭</span>
+      </div>
+      <div class="keys">
+        <button class="key ace" onclick="press('A')">A</button>
+        <button class="key" onclick="press('2')">2</button>
+        <button class="key" onclick="press('3')">3</button>
+        <button class="key" onclick="press('4')">4</button>
+        <button class="key" onclick="press('5')">5</button>
+        <button class="key" onclick="press('6')">6</button>
+        <button class="key" onclick="press('7')">7</button>
+        <button class="key" onclick="press('8')">8</button>
+        <button class="key" onclick="press('9')">9</button>
+        <button class="key ten" onclick="press('10')">10</button>
+      </div>
+
+      <div class="tools">
+        <button class="tool good" onclick="toggleVoice()" id="voiceBtn">
+          长亮监听
+        </button>
+        <button class="tool" onclick="undoOne()">撤销</button>
+        <button class="tool" onclick="softToggleTarget()">切目标</button>
+        <button class="tool" onclick="markUnknown()">未知U0</button>
+        <button class="tool" onclick="toggleLock()" id="lockBtn">解锁</button>
+        <button class="tool danger" onclick="newShoe()">新靴</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast">OK</div>
+
+    <div class="modal" id="settingsModal">
+      <div class="modal-content">
+        <div class="modal-title">⚙️ 设置与统计</div>
+
+        <div class="setting-group">
+          <div class="setting-label">总副数</div>
+          <div class="setting-value mono" id="totalDecksDisplay">8.0 副</div>
+          <button class="btn-small" onclick="editDecks()" style="width: 100%">
+            修改副数
+          </button>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">底注金额</div>
+          <div class="setting-value mono" id="unitDisplay">1 元</div>
+          <button class="btn-small" onclick="editUnit()" style="width: 100%">
+            修改底注
+          </button>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">当前下注建议（详细）</div>
+          <div class="setting-value mono" id="betGuide">1u (1元)</div>
+          <div style="font-size: 11px; color: var(--dim); margin-top: 5px" id="betDetail">
+            Entry关 · 底注阶段
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">切牌区间</div>
+          <div class="setting-value mono" id="penDisplay">50% - 60%</div>
+
+          <div class="setting-label" style="margin-top: 10px">最早切牌点</div>
+          <input type="range" id="penMin" min="40" max="80" value="50" oninput="onPenSlide()" />
+
+          <div class="setting-label" style="margin-top: 10px">最晚切牌点</div>
+          <input type="range" id="penMax" min="40" max="80" value="60" oninput="onPenSlide()" />
+
+          <div class="btn-group">
+            <button class="btn-small" onclick="presetPen(45,55)">浅切<br />45-55</button>
+            <button class="btn-small" onclick="presetPen(50,60)">默认<br />50-60</button>
+            <button class="btn-small" onclick="presetPen(55,70)">深切<br />55-70</button>
+          </div>
+
+          <div class="toggle-group">
+            <input type="checkbox" id="autoLearn" checked onchange="setAutoLearn(this.checked)" />
+            <label for="autoLearn">自动学习切牌深度</label>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">高级功能</div>
+          <div class="toggle-group">
+            <input type="checkbox" id="i18Toggle" checked onchange="toggleI18()" />
+            <label for="i18Toggle">I18偏差修正</label>
+          </div>
+          <div class="toggle-group">
+            <input type="checkbox" id="insToggle" checked onchange="toggleInsurance()" />
+            <label for="insToggle">保险提示</label>
+          </div>
+
+          <div class="setting-label" style="margin-top: 10px">漏牌估算（可见率）</div>
+          <div class="setting-value mono" id="seenDisplay">100%</div>
+          <input type="range" id="seenRange" min="55" max="100" value="100" oninput="onSeenSlide()" />
+
+          <div class="btn-group">
+            <button class="btn-small" onclick="setSeenRate(1.0)">全录<br />100%</button>
+            <button class="btn-small" onclick="setSeenRate(0.85)">偶漏<br />85%</button>
+            <button class="btn-small" onclick="setSeenRate(0.70)">常漏<br />70%</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">语音识别提示（提高准确率/减少反复弹窗）</div>
+          <div class="help">
+            1) 用 <b>Chrome</b> 打开，地址栏左侧 <b>🔒/ⓘ</b> → 网站设置 → 麦克风设为
+            <b>允许</b>。<br />
+            2) 语音口令尽量短：<b>“庄10”</b>、<b>“我7加6”</b>、<b>“补3”</b>、<b>“停”</b>。<br />
+            3) 环境吵时：把手机靠近嘴，放慢一点点，数字读清楚。<br />
+            4) 仍然反复弹窗：通常是浏览器没记住权限或处于无痕/隐私模式，改用普通模式并“始终允许”。<br />
+            5) 注意：iOS Safari 兼容性较差，Android Chrome 最稳。
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">本靴统计</div>
+          <div style="font-size: 12px; color: var(--dim); line-height: 1.8">
+            已录入：<b style="color: var(--gold)" class="mono" id="dealtStat">0</b> 张<br />
+            未知牌：<b style="color: var(--gold)" class="mono" id="unknownStat">0</b> 张<br />
+            漏牌率：<b style="color: var(--gold)" class="mono" id="missStat">0%</b><br />
+            渗透率：<b style="color: var(--gold)" class="mono" id="penStat">0%</b><br />
+            到切牌：<b style="color: var(--gold)" class="mono" id="cutStat">0%</b>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <button class="btn-small" onclick="backupExport()" style="width: 100%; margin-bottom: 8px">
+            导出备份
+          </button>
+          <button class="btn-small" onclick="backupImport()" style="width: 100%; margin-bottom: 8px">
+            导入备份
+          </button>
+          <button class="btn-small" onclick="resetAll()" style="width: 100%; background: #742a2a; color: #fc8181">
+            重置全部
+          </button>
+        </div>
+
+        <button class="close-btn" onclick="closeSettings()">关闭</button>
+      </div>
+    </div>
+
+    <script>
+      /* ===========================
+         BlackJack Pro - FIXED + Voice Long Listen
+         - 修复：你原脚本被截断导致语法错误 → 全部按钮失效
+         - 补齐：toggleVoice / SpeechRecognition / 口令解析
+      =========================== */
+
+      const KEY = "blackjack_pro_full_voice_fixed_v1";
+      const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+      const STATE = {
+        totalDecks: 8.0,
+        unit: 1,
+        penMin: 0.5,
+        penMax: 0.6,
+        autoLearn: true,
+        penHistory: [],
+        rc: 0,
+        dealt: 0,
+        tcEwma: 0,
+        alpha: 0.35,
+        unknown: 0,
+        phase: "INIT",
+        target: "DEALER",
+        initNeedD: 1,
+        initNeedP: 2,
+        dealer: [],
+        player: [],
+        locked: false,
+        seenRate: 1.0,
+        useI18: true,
+        useInsurance: true,
+        voiceOn: false,
+        voiceLang: "zh-CN",
+      };
+
+      const HISTORY = [];
+      const HISTORY_MAX = 200;
+
+      /* ===== Basic Strategy Table (S17, DAS) =====
+         编码：0 STAND，1 HIT，2 DOUBLE（否则HIT），4 SPLIT
+         列：庄家 2..10,A（索引0..9 => 2..10,A）
+      */
+      const STRATEGY = {
+        8: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        9: [1, 2, 2, 2, 2, 1, 1, 1, 1, 1],
+        10: [2, 2, 2, 2, 2, 2, 2, 2, 1, 1],
+        11: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+        12: [1, 1, 0, 0, 0, 1, 1, 1, 1, 1],
+        13: [0, 0, 0, 0, 0, 1, 1, 1, 1, 1],
+        14: [0, 0, 0, 0, 0, 1, 1, 1, 1, 1],
+        15: [0, 0, 0, 0, 0, 1, 1, 1, 1, 1],
+        16: [0, 0, 0, 0, 0, 1, 1, 1, 1, 1],
+        17: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        18: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        19: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        20: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        A2: [1, 1, 1, 2, 2, 1, 1, 1, 1, 1],
+        A3: [1, 1, 1, 2, 2, 1, 1, 1, 1, 1],
+        A4: [1, 1, 2, 2, 2, 1, 1, 1, 1, 1],
+        A5: [1, 1, 2, 2, 2, 1, 1, 1, 1, 1],
+        A6: [1, 2, 2, 2, 2, 1, 1, 1, 1, 1],
+        A7: [0, 2, 2, 2, 2, 0, 0, 1, 1, 1],
+        A8: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        A9: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        22: [4, 4, 4, 4, 4, 4, 1, 1, 1, 1],
+        33: [4, 4, 4, 4, 4, 4, 1, 1, 1, 1],
+        44: [1, 1, 1, 4, 4, 1, 1, 1, 1, 1],
+        55: [2, 2, 2, 2, 2, 2, 2, 2, 1, 1],
+        66: [4, 4, 4, 4, 4, 1, 1, 1, 1, 1],
+        77: [4, 4, 4, 4, 4, 4, 1, 1, 1, 1],
+        88: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+        99: [4, 4, 4, 4, 4, 0, 4, 4, 0, 0],
+        TT: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        AA: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+      };
+
+      /* ===== Shoe math ===== */
+      function totalCards() {
+        return STATE.totalDecks * 52;
+      }
+      function remainDecks() {
+        return Math.max(1, STATE.totalDecks - STATE.dealt / 52);
+      }
+      function penetrationAll() {
+        const t = totalCards();
+        return t > 0 ? STATE.dealt / t : 0;
+      }
+      function cutMinCards() {
+        return totalCards() * clamp(STATE.penMin, 0.35, 0.9);
+      }
+      function progToCutMin() {
+        const c = cutMinCards();
+        return c <= 1 ? 0 : STATE.dealt / c;
+      }
+      function missRate() {
+        return STATE.dealt <= 0 ? 0 : clamp(STATE.unknown / STATE.dealt, 0, 1);
+      }
+
+      function ewmaUpdate() {
+        const raw = STATE.rc / remainDecks();
+        if (STATE.dealt <= 1) STATE.tcEwma = raw;
+        else STATE.tcEwma = STATE.alpha * raw + (1 - STATE.alpha) * STATE.tcEwma;
+      }
+
+      function getTcData() {
+        const rawTc = STATE.rc / remainDecks();
+        const smoothTc = STATE.tcEwma;
+        const tot = totalCards();
+        const sampleFactor = clamp(STATE.dealt / (tot * 0.25), 0, 1);
+
+        const ratio = progToCutMin();
+        let cutFactor = 1;
+        if (ratio >= 1) cutFactor = 0.3;
+        else if (ratio > 0.9) cutFactor = clamp(1 - (ratio - 0.9) * 3.0, 0.7, 1);
+
+        const visFactor = clamp(STATE.seenRate, 0.55, 1.0);
+        const penMid = clamp((STATE.penMin + STATE.penMax) / 2, 0.4, 0.85);
+        const penFactor = clamp(0.65 + (penMid - 0.45) * (0.3 / 0.35), 0.65, 0.95);
+
+        const conf = clamp(Math.round(100 * sampleFactor * cutFactor * penFactor * visFactor), 0, 100);
+        return { raw: rawTc, smooth: smoothTc, betTc: Math.floor(smoothTc), conf, vis: visFactor };
+      }
+
+      function faceToDelta(face) {
+        if (face === "A" || face === "10") return -1;
+        const n = parseInt(face, 10);
+        if (n >= 2 && n <= 6) return +1;
+        return 0;
+      }
+
+      /* ===== UI ===== */
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 900);
+      }
+      function renderCards(elId, arr, placeholders, emptyChar) {
+        const el = document.getElementById(elId);
+        el.innerHTML = "";
+        for (const c of arr) {
+          const d = document.createElement("div");
+          d.className = "card";
+          d.textContent = c;
+          el.appendChild(d);
+        }
+        for (let i = 0; i < placeholders; i++) {
+          const d = document.createElement("div");
+          d.className = "card empty";
+          d.textContent = emptyChar;
+          el.appendChild(d);
+        }
+      }
+
+      /* ===== History / Undo ===== */
+      function snapshot() {
+        return JSON.parse(JSON.stringify(STATE));
+      }
+      function pushHistory() {
+        HISTORY.push(snapshot());
+        if (HISTORY.length > HISTORY_MAX) HISTORY.shift();
+      }
+      function undoOne() {
+        if (STATE.locked) return toast("已锁定");
+        const s = HISTORY.pop();
+        if (!s) return toast("无法撤销");
+        Object.assign(STATE, s);
+        updateUI();
+        calcDecision();
+        scheduleSave();
+        toast("已撤销");
+      }
+
+      /* ===== Save/Load ===== */
+      let saveTimer = null;
+      function scheduleSave() {
+        if (saveTimer) return;
+        saveTimer = setTimeout(() => {
+          saveTimer = null;
+          try {
+            localStorage.setItem(KEY, JSON.stringify(STATE));
+          } catch (e) {}
+        }, 250);
+      }
+      function load() {
+        try {
+          const s = localStorage.getItem(KEY);
+          if (!s) return;
+          const data = JSON.parse(s);
+          Object.assign(STATE, data);
+
+          STATE.totalDecks = clamp(parseFloat(STATE.totalDecks || 8), 1, 8);
+          STATE.unit = Math.max(1, parseFloat(STATE.unit || 1));
+          STATE.penMin = clamp(parseFloat(STATE.penMin || 0.5), 0.35, 0.9);
+          STATE.penMax = clamp(parseFloat(STATE.penMax || 0.6), 0.35, 0.9);
+          if (!Array.isArray(STATE.penHistory)) STATE.penHistory = [];
+          STATE.seenRate = clamp(parseFloat(STATE.seenRate) || 1.0, 0.55, 1.0);
+          STATE.alpha = clamp(parseFloat(STATE.alpha) || 0.35, 0.1, 0.6);
+
+          if (!Array.isArray(STATE.dealer)) STATE.dealer = [];
+          if (!Array.isArray(STATE.player)) STATE.player = [];
+          if (!["INIT", "PLAYER", "DEALER", "DONE"].includes(STATE.phase)) STATE.phase = "INIT";
+          if (!["DEALER", "PLAYER"].includes(STATE.target)) STATE.target = "DEALER";
+          STATE.locked = !!STATE.locked;
+          STATE.useI18 = !!STATE.useI18;
+          STATE.useInsurance = !!STATE.useInsurance;
+          STATE.autoLearn = !!STATE.autoLearn;
+          STATE.voiceOn = !!STATE.voiceOn;
+
+          if (typeof STATE.rc !== "number") STATE.rc = 0;
+          if (typeof STATE.dealt !== "number") STATE.dealt = 0;
+          if (typeof STATE.unknown !== "number") STATE.unknown = 0;
+          if (typeof STATE.tcEwma !== "number") STATE.tcEwma = 0;
+        } catch (e) {}
+      }
+
+      /* ===== Phase & target ===== */
+      function normalizeTarget() {
+        if (STATE.phase === "INIT") STATE.target = STATE.initNeedD > 0 ? "DEALER" : "PLAYER";
+        else if (STATE.phase === "PLAYER") STATE.target = "PLAYER";
+        else if (STATE.phase === "DEALER") STATE.target = "DEALER";
+      }
+
+      function softToggleTarget() {
+        if (STATE.locked) return toast("已锁定");
+        if (STATE.phase === "DONE") return toast("已结束，点下一局");
+        pushHistory();
+        STATE.target = STATE.target === "DEALER" ? "PLAYER" : "DEALER";
+        updateUI();
+        scheduleSave();
+        toast("目标：" + (STATE.target === "DEALER" ? "庄家" : "玩家"));
+      }
+
+      function toggleLock() {
+        STATE.locked = !STATE.locked;
+        document.getElementById("lockBtn").textContent = STATE.locked ? "锁定" : "解锁";
+        toast(STATE.locked ? "已锁定" : "已解锁");
+        scheduleSave();
+      }
+
+      /* ===== Face normalize ===== */
+      function normalizeFace(x) {
+        if (x === null || x === undefined) return null;
+        let s = String(x).trim().toUpperCase();
+
+        s = s.replace(/一零/g, "10").replace(/十点/g, "10").replace(/十/g, "10");
+        s = s.replace(/点/g, "").replace(/Ａ/g, "A");
+
+        if (["J", "Q", "K", "T"].includes(s)) s = "10";
+        if (s === "1") s = "A";
+
+        if (s === "A") return "A";
+        if (s === "10") return "10";
+        const n = parseInt(s, 10);
+        if (n >= 2 && n <= 9) return String(n);
+        return null;
+      }
+
+      /* ===== Card add ===== */
+      function addCardTo(target, face, countIt = true) {
+        face = normalizeFace(face);
+        if (!face) return;
+
+        if (STATE.phase === "DONE") return toast("本局已结束，点下一局");
+
+        if (STATE.phase === "INIT") {
+          if (STATE.initNeedD > 0) target = "DEALER";
+          else if (STATE.initNeedP > 0) target = "PLAYER";
+        }
+
+        if (target === "DEALER") STATE.dealer.push(face);
+        else STATE.player.push(face);
+
+        if (countIt) {
+          STATE.dealt += 1;
+          STATE.rc += faceToDelta(face);
+          ewmaUpdate();
+        }
+
+        if (STATE.autoLearn) {
+          const pen = penetrationAll();
+          if (pen > 0.15 && pen < 0.95) {
+            STATE.penHistory.push(pen);
+            if (STATE.penHistory.length > 80) STATE.penHistory.shift();
+          }
+        }
+
+        if (STATE.phase === "INIT") {
+          if (target === "DEALER" && STATE.initNeedD > 0) STATE.initNeedD -= 1;
+          else if (target === "PLAYER" && STATE.initNeedP > 0) STATE.initNeedP -= 1;
+          if (STATE.initNeedD <= 0 && STATE.initNeedP <= 0) STATE.phase = "PLAYER";
+        }
+
+        normalizeTarget();
+        updateUI();
+        calcDecision();
+        scheduleSave();
+      }
+
+      function press(face) {
+        if (STATE.locked) return toast("已锁定");
+        pushHistory();
+        addCardTo(STATE.target, face, true);
+      }
+
+      function markUnknown() {
+        if (STATE.locked) return toast("已锁定");
+        if (STATE.phase === "DONE") return toast("已结束");
+        pushHistory();
+        STATE.dealt += 1;
+        STATE.unknown += 1;
+        ewmaUpdate();
+        updateUI();
+        calcDecision();
+        scheduleSave();
+        toast("已记未知(U0)");
+      }
+
+      /* ===== New hand / New shoe / Stand ===== */
+      function nextHand() {
+        if (STATE.locked) return toast("已锁定");
+        pushHistory();
+        STATE.phase = "INIT";
+        STATE.target = "DEALER";
+        STATE.initNeedD = 1;
+        STATE.initNeedP = 2;
+        STATE.dealer = [];
+        STATE.player = [];
+        updateUI();
+        calcDecision();
+        scheduleSave();
+        toast("下一局");
+      }
+
+      function newShoe() {
+        if (STATE.locked) return toast("已锁定");
+        const ok = confirm("确定新靴？会清空 RC/TC/统计，但保留设置。");
+        if (!ok) return;
+        pushHistory();
+        STATE.rc = 0;
+        STATE.dealt = 0;
+        STATE.tcEwma = 0;
+        STATE.unknown = 0;
+        STATE.penHistory = [];
+        STATE.phase = "INIT";
+        STATE.target = "DEALER";
+        STATE.initNeedD = 1;
+        STATE.initNeedP = 2;
+        STATE.dealer = [];
+        STATE.player = [];
+        updateUI();
+        calcDecision();
+        scheduleSave();
+        toast("已开新靴");
+      }
+
+      function playerStand() {
+        if (STATE.locked) return toast("已锁定");
+        if (STATE.phase === "INIT") return toast("先完成开局");
+        if (STATE.phase === "DEALER") return toast("已在庄家阶段");
+        if (STATE.phase === "DONE") return toast("已结束");
+        pushHistory();
+        STATE.phase = "DEALER";
+        STATE.target = "DEALER";
+        updateUI();
+        calcDecision();
+        scheduleSave();
+        toast("切到庄家补牌");
+      }
+
+      /* ===== Hand math ===== */
+      function cardValue(face) {
+        if (face === "A") return 11;
+        if (face === "10") return 10;
+        const n = parseInt(face, 10);
+        return isNaN(n) ? 0 : n;
+      }
+      function handTotals(cards) {
+        let total = 0,
+          aces = 0;
+        for (const c of cards) {
+          total += cardValue(c);
+          if (c === "A") aces++;
+        }
+        while (total > 21 && aces > 0) {
+          total -= 10;
+          aces--;
+        }
+
+        const allAs1 = cards.reduce((s, c) => s + (c === "A" ? 1 : cardValue(c)), 0);
+        const soft = cards.includes("A") && total <= 21 && total - allAs1 >= 10;
+        return { total, soft };
+      }
+      function isPair(cards) {
+        if (cards.length !== 2) return false;
+        const norm = (x) => (x === "10" ? "T" : x);
+        return norm(cards[0]) === norm(cards[1]);
+      }
+      function dealerIndex(up) {
+        if (up === "A") return 9;
+        if (up === "10") return 8;
+        const n = parseInt(up, 10);
+        if (n >= 2 && n <= 9) return n - 2;
+        return 8;
+      }
+      function actionText(code) {
+        if (code === 0) return "STAND";
+        if (code === 1) return "HIT";
+        if (code === 2) return "DOUBLE";
+        if (code === 4) return "SPLIT";
+        return "HIT";
+      }
+
+      /* ===== I18 / Insurance (简化) ===== */
+      function applyI18(baseAction, ctx, betTc) {
+        const { dealerUp, total, soft } = ctx;
+        if (!soft && total === 16 && dealerUp === "10" && betTc >= 0)
+          return { action: "STAND", note: "I18:16v10站" };
+        if (!soft && total === 15 && dealerUp === "10" && betTc >= 4)
+          return { action: "STAND", note: "I18:15v10站" };
+        return { action: baseAction, note: null };
+      }
+      function insuranceHint(dealerUp, betTc) {
+        if (dealerUp === "A" && betTc >= 3) return "保险：TC≥3可上";
+        if (dealerUp === "A") return "保险：TC不足不买";
+        return null;
+      }
+
+      /* ===== Bet ramp ===== */
+      function betRamp(betTc, unit, conf) {
+        let u = 1;
+        if (betTc <= 0) u = 1;
+        else if (betTc === 1) u = 2;
+        else if (betTc === 2) u = 4;
+        else if (betTc === 3) u = 6;
+        else if (betTc === 4) u = 8;
+        else u = 10;
+
+        if (conf < 60) u = Math.max(1, Math.floor(u * 0.6));
+        else if (conf < 75) u = Math.max(1, Math.floor(u * 0.8));
+
+        const amount = u * unit;
+        let tag = "Entry关 · 底注阶段";
+        let cls = "";
+        if (betTc >= 2 && conf >= 70) {
+          tag = "优势局 · 提高下注";
+          cls = "hot";
+        }
+        if (conf < 60) {
+          tag = "可见度低 · 保守下注";
+          cls = "danger";
+        }
+
+        return { u, amount, note: tag, cls };
+      }
+
+      /* ===== Decision ===== */
+      function calcDecision() {
+        const box = document.getElementById("decisionBox");
+        const actionEl = document.getElementById("decisionAction");
+        const detailEl = document.getElementById("decisionDetail");
+
+        const tcData = getTcData();
+        const bet = betRamp(tcData.betTc, STATE.unit, tcData.conf);
+        const betMain = document.getElementById("betGuideMain");
+        betMain.className = "bet-guide" + (bet.cls ? " " + bet.cls : "");
+        document.getElementById("betAmountMain").textContent = `${bet.u}u (${bet.amount}元)`;
+        document.getElementById("betNoteMain").textContent = bet.note;
+        document.getElementById("betGuide").textContent = `${bet.u}u (${bet.amount}元)`;
+        document.getElementById("betDetail").textContent = `${bet.note} · TC≈${tcData.betTc} · 置信${tcData.conf}%`;
+
+        if (STATE.dealer.length < 1 || STATE.player.length < 2) {
+          actionEl.textContent = "READY";
+          detailEl.textContent = "等待牌面…";
+          box.className = "decision-box";
+          return;
+        }
+
+        if (STATE.phase === "DEALER") {
+          actionEl.textContent = "STAND";
+          detailEl.textContent = "庄家阶段：录入庄补牌";
+          box.className = "decision-box stand";
+
+          const dv = handTotals(STATE.dealer);
+          if (STATE.dealer.length >= 2 && (dv.total >= 17 || dv.total > 21)) {
+            STATE.phase = "DONE";
+            updateUI();
+            actionEl.textContent = "READY";
+            detailEl.textContent = "本局结束：点下一局";
+            box.className = "decision-box";
+            scheduleSave();
+          }
+          return;
+        }
+        if (STATE.phase === "DONE") {
+          actionEl.textContent = "READY";
+          detailEl.textContent = "本局结束：点下一局";
+          box.className = "decision-box";
+          return;
+        }
+
+        const dealerUp = STATE.dealer[0];
+        const dIdx = dealerIndex(dealerUp);
+        const { total, soft } = handTotals(STATE.player);
+
+        let key = null;
+        if (isPair(STATE.player)) {
+          const norm = (x) => (x === "10" ? "T" : x);
+          key = norm(STATE.player[0]) + norm(STATE.player[1]);
+        } else if (soft) {
+          const other = clamp(total - 11, 2, 9);
+          key = "A" + other;
+        } else {
+          key = String(clamp(total, 8, 20));
+        }
+
+        let code = 1;
+        if (total >= 21) code = 0;
+        else if (total <= 7 && !soft) code = 1;
+        else if (STRATEGY[key]) code = STRATEGY[key][dIdx];
+        else code = total >= 17 ? 0 : 1;
+
+        if (code === 2 && STATE.player.length !== 2) code = 1;
+
+        let action = actionText(code);
+
+        let i18Line = null;
+        if (STATE.useI18) {
+          const adj = applyI18(action, { dealerUp, total, soft }, tcData.betTc);
+          action = adj.action;
+          i18Line = adj.note;
+        }
+
+        box.className = "decision-box";
+        if (action === "STAND") box.classList.add("stand");
+        if (action === "DOUBLE") box.classList.add("double");
+        if (action === "SPLIT") box.classList.add("split");
+
+        actionEl.textContent = action;
+        const you = soft ? "SOFT " + total : "HARD " + total;
+        detailEl.textContent = `${you} vs ${dealerUp} · 基础策略${STATE.useI18 ? " + I18" : ""}`;
+
+        const ins = STATE.useInsurance ? insuranceHint(dealerUp, tcData.betTc) : null;
+        const extra = [];
+        if (i18Line) extra.push(i18Line);
+        if (ins) extra.push(ins);
+        if (extra.length) detailEl.textContent += ` · ${extra.join(" · ")}`;
+      }
+
+      /* ===== Settings Modal ===== */
+      function openSettings() {
+        document.getElementById("settingsModal").classList.add("show");
+        updateUI();
+      }
+      function closeSettings() {
+        document.getElementById("settingsModal").classList.remove("show");
+      }
+      function editDecks() {
+        const v = prompt("输入总副数（1~8，可小数）", String(STATE.totalDecks));
+        if (v === null) return;
+        const n = clamp(parseFloat(v), 1, 8);
+        if (!isFinite(n)) return toast("输入无效");
+        pushHistory();
+        STATE.totalDecks = n;
+        updateUI();
+        calcDecision();
+        scheduleSave();
+      }
+      function editUnit() {
+        const v = prompt("输入底注金额（>=1）", String(STATE.unit));
+        if (v === null) return;
+        const n = Math.max(1, parseFloat(v));
+        if (!isFinite(n)) return toast("输入无效");
+        pushHistory();
+        STATE.unit = n;
+        updateUI();
+        calcDecision();
+        scheduleSave();
+      }
+      function onPenSlide() {
+        const a = clamp(parseInt(document.getElementById("penMin").value, 10), 40, 80) / 100;
+        const b = clamp(parseInt(document.getElementById("penMax").value, 10), 40, 80) / 100;
+        pushHistory();
+        STATE.penMin = Math.min(a, b);
+        STATE.penMax = Math.max(a, b);
+        updateUI();
+        calcDecision();
+        scheduleSave();
+      }
+      function presetPen(a, b) {
+        pushHistory();
+        STATE.penMin = clamp(a / 100, 0.35, 0.9);
+        STATE.penMax = clamp(b / 100, 0.35, 0.9);
+        updateUI();
+        calcDecision();
+        scheduleSave();
+        toast("已应用切牌");
+      }
+      function setAutoLearn(x) {
+        pushHistory();
+        STATE.autoLearn = !!x;
+        updateUI();
+        scheduleSave();
+        toast(STATE.autoLearn ? "自动学习开" : "自动学习关");
+      }
+      function toggleI18() {
+        pushHistory();
+        STATE.useI18 = !!document.getElementById("i18Toggle").checked;
+        updateUI();
+        calcDecision();
+        scheduleSave();
+      }
+      function toggleInsurance() {
+        pushHistory();
+        STATE.useInsurance = !!document.getElementById("insToggle").checked;
+        updateUI();
+        calcDecision();
+        scheduleSave();
+      }
+      function onSeenSlide() {
+        const r = clamp(parseInt(document.getElementById("seenRange").value, 10), 55, 100) / 100;
+        pushHistory();
+        STATE.seenRate = r;
+        updateUI();
+        calcDecision();
+        scheduleSave();
+      }
+      function setSeenRate(r) {
+        pushHistory();
+        STATE.seenRate = clamp(r, 0.55, 1.0);
+        updateUI();
+        calcDecision();
+        scheduleSave();
+        toast("可见率：" + Math.round(STATE.seenRate * 100) + "%");
+      }
+
+      /* ===== Backup ===== */
+      async function backupExport() {
+        try {
+          const data = JSON.stringify(STATE);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(data);
+            toast("备份已复制");
+          } else {
+            prompt("复制下面备份JSON：", data);
+          }
+        } catch (e) {
+          prompt("复制下面备份JSON：", JSON.stringify(STATE));
+        }
+      }
+      function backupImport() {
+        const txt = prompt("粘贴备份JSON：");
+        if (!txt) return;
+        try {
+          const obj = JSON.parse(txt);
+          pushHistory();
+          Object.assign(STATE, obj);
+          localStorage.setItem(KEY, JSON.stringify(STATE));
+          load();
+          updateUI();
+          calcDecision();
+          scheduleSave();
+          toast("导入成功");
+        } catch (e) {
+          toast("JSON无效");
+        }
+      }
+      function resetAll() {
+        const ok = confirm("确定重置全部？会清空设置+统计。");
+        if (!ok) return;
+        localStorage.removeItem(KEY);
+        location.reload();
+      }
+
+      /* ===== Update UI ===== */
+      function updateUI() {
+        normalizeTarget();
+
+        const tcData = getTcData();
+        document.getElementById("tcDisplay").textContent = tcData.smooth.toFixed(1);
+        document.getElementById("rcDisplay").textContent = String(Math.round(STATE.rc));
+        document.getElementById("remDecks").textContent = remainDecks().toFixed(1);
+        document.getElementById("confDisplay").textContent = tcData.conf + "%";
+
+        document.getElementById("kbdTarget").textContent = STATE.target === "DEALER" ? "庄家" : "玩家";
+        document.getElementById("kbdPhase").textContent = STATE.phase;
+
+        const dealerNeed = Math.max(0, 1 - STATE.dealer.length);
+        renderCards("dealerCards", STATE.dealer, dealerNeed, "?");
+        const playerNeed = Math.max(0, 2 - STATE.player.length);
+        renderCards("playerCards", STATE.player, playerNeed, "+");
+
+        document.getElementById("dealerInfo").textContent =
+          STATE.dealer.length < 1 ? "等待1张" : "明牌：" + STATE.dealer[0];
+
+        if (STATE.player.length < 2) document.getElementById("playerInfo").textContent = "等待至少2张";
+        else {
+          const ht = handTotals(STATE.player);
+          document.getElementById("playerInfo").textContent = ht.soft ? `SOFT ${ht.total}` : `HARD ${ht.total}`;
+        }
+
+        const st = document.getElementById("mainStatus");
+        const inst = document.getElementById("mainInstruction");
+        if (STATE.phase === "INIT") {
+          st.textContent = "READY";
+          inst.textContent =
+            STATE.initNeedD > 0 ? "输入：庄家1张 + 你至少2张" : `输入：你还需 ${STATE.initNeedP} 张起手牌`;
+        } else if (STATE.phase === "PLAYER") {
+          st.textContent = "PLAYER";
+          inst.textContent = "你阶段：说“补3 / 停 / 双倍 / 分牌”";
+        } else if (STATE.phase === "DEALER") {
+          st.textContent = "DEALER";
+          inst.textContent = "庄家阶段：说“庄补2 / 专家补10”";
+        } else {
+          st.textContent = "DONE";
+          inst.textContent = "本局结束：点“下一局”";
+        }
+
+        document.getElementById("totalDecksDisplay").textContent = STATE.totalDecks.toFixed(1) + " 副";
+        document.getElementById("unitDisplay").textContent = STATE.unit + " 元";
+        document.getElementById("penDisplay").textContent = `${Math.round(STATE.penMin * 100)}% - ${Math.round(
+          STATE.penMax * 100,
+        )}%`;
+        document.getElementById("seenDisplay").textContent = `${Math.round(STATE.seenRate * 100)}%`;
+
+        document.getElementById("penMin").value = Math.round(STATE.penMin * 100);
+        document.getElementById("penMax").value = Math.round(STATE.penMax * 100);
+        document.getElementById("seenRange").value = Math.round(STATE.seenRate * 100);
+
+        document.getElementById("autoLearn").checked = STATE.autoLearn;
+        document.getElementById("i18Toggle").checked = STATE.useI18;
+        document.getElementById("insToggle").checked = STATE.useInsurance;
+
+        document.getElementById("dealtStat").textContent = String(Math.round(STATE.dealt));
+        document.getElementById("unknownStat").textContent = String(Math.round(STATE.unknown));
+        document.getElementById("missStat").textContent = Math.round(missRate() * 100) + "%";
+        document.getElementById("penStat").textContent = Math.round(penetrationAll() * 100) + "%";
+        document.getElementById("cutStat").textContent = Math.round(progToCutMin() * 100) + "%";
+
+        document.getElementById("lockBtn").textContent = STATE.locked ? "锁定" : "解锁";
+
+        updateMicBadge();
+      }
+
+      /* ===========================
+         Voice Long Listen (Web Speech API)
+      =========================== */
+      let SR = null;
+      let SR_READY = false;
+
+      function speechSupported() {
+        return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+      }
+
+      function initSpeech() {
+        if (!speechSupported()) {
+          toast("此浏览器不支持语音");
+          return;
+        }
+        const C = window.SpeechRecognition || window.webkitSpeechRecognition;
+        SR = new C();
+        SR.lang = STATE.voiceLang || "zh-CN";
+        SR.continuous = true;
+        SR.interimResults = true;
+        SR.maxAlternatives = 1;
+
+        SR.onstart = () => {
+          SR_READY = true;
+          updateMicBadge();
+        };
+        SR.onerror = (e) => {
+          updateMicBadge();
+          if (e && e.error) toast("语音错误：" + e.error);
+        };
+        SR.onend = () => {
+          SR_READY = false;
+          updateMicBadge();
+          if (STATE.voiceOn) {
+            setTimeout(() => {
+              try {
+                SR.start();
+              } catch (_) {}
+            }, 250);
+          }
+        };
+
+        let lastFinal = "";
+        SR.onresult = (ev) => {
+          let text = "";
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            const r = ev.results[i];
+            text += r[0] && r[0].transcript ? r[0].transcript : "";
+            if (r.isFinal) lastFinal = text.trim();
+          }
+
+          if (lastFinal) {
+            const cmd = lastFinal;
+            lastFinal = "";
+            handleVoiceText(cmd);
+          }
+        };
+      }
+
+      function toggleVoice() {
+        if (!speechSupported()) {
+          toast("浏览器不支持语音");
+          return;
+        }
+        if (!SR) initSpeech();
+
+        STATE.voiceOn = !STATE.voiceOn;
+        scheduleSave();
+        updateMicBadge();
+
+        if (STATE.voiceOn) {
+          toast("语音开启：开始监听");
+          try {
+            SR.start();
+          } catch (e) {}
+        } else {
+          toast("语音关闭");
+          try {
+            SR.stop();
+          } catch (e) {}
+        }
+      }
+
+      function updateMicBadge() {
+        const badge = document.getElementById("micBadge");
+        const btn = document.getElementById("voiceBtn");
+        if (!badge || !btn) return;
+
+        if (STATE.voiceOn) {
+          badge.textContent = SR_READY ? "🎙 监听中" : "🎙 启动中";
+          badge.classList.add("on");
+          btn.textContent = "监听中";
+        } else {
+          badge.textContent = "🎙 语音关闭";
+          badge.classList.remove("on");
+          btn.textContent = "长亮监听";
+        }
+      }
+
+      /* ===== Voice command parsing ===== */
+      function handleVoiceText(raw) {
+        const t = String(raw || "").trim();
+        if (!t) return;
+
+        if (/撤销|回退/.test(t)) {
+          undoOne();
+          return;
+        }
+        if (/下一局|新一局|下一把|下一盤|下一盘/.test(t)) {
+          nextHand();
+          return;
+        }
+        if (/新靴|洗牌|換靴|换靴/.test(t)) {
+          newShoe();
+          return;
+        }
+        if (/停牌|停|站/.test(t)) {
+          playerStand();
+          return;
+        }
+        if (/切目标|切換目標|切换目标/.test(t)) {
+          softToggleTarget();
+          return;
+        }
+        if (/未知|看不见|沒看到|没看到/.test(t)) {
+          markUnknown();
+          return;
+        }
+
+        const isDealer = /庄|莊|专家|莊家|dealer/i.test(t) && !/我|玩家|自己/.test(t);
+        const isPlayer = /我|玩家|自己/.test(t);
+
+        if (/补|要牌|要/.test(t)) {
+          const faces = extractFaces(t);
+          if (faces.length >= 1) {
+            pushHistory();
+            if (isDealer) {
+              if (STATE.phase !== "DEALER" && STATE.phase !== "DONE") STATE.phase = "DEALER";
+              STATE.target = "DEALER";
+              addCardTo("DEALER", faces[0], true);
+            } else {
+              if (STATE.phase === "INIT" && STATE.initNeedD <= 0 && STATE.initNeedP <= 0)
+                STATE.phase = "PLAYER";
+              STATE.target = "PLAYER";
+              addCardTo("PLAYER", faces[0], true);
+            }
+            return;
+          }
+        }
+
+        const faces = extractFaces(t);
+        if (faces.length) {
+          pushHistory();
+          const target = isDealer ? "DEALER" : isPlayer ? "PLAYER" : STATE.target;
+          for (const f of faces) {
+            addCardTo(target, f, true);
+          }
+          return;
+        }
+
+        toast("没听清：" + t);
+      }
+
+      function extractFaces(text) {
+        let s = String(text);
+        s = s
+          .replace(/十/g, "10")
+          .replace(/一/g, "1")
+          .replace(/二/g, "2")
+          .replace(/两/g, "2")
+          .replace(/三/g, "3")
+          .replace(/四/g, "4")
+          .replace(/五/g, "5")
+          .replace(/六/g, "6")
+          .replace(/七/g, "7")
+          .replace(/八/g, "8")
+          .replace(/九/g, "9");
+
+        s = s.toUpperCase().replace(/J|Q|K/g, "10");
+
+        const out = [];
+        const tenMatches = s.match(/10/g);
+        if (tenMatches) {
+          s = s.replace(/10/g, "#");
+        }
+        const tokens = s.match(/#|A|[2-9]|1/g) || [];
+        for (const tok of tokens) {
+          if (tok === "#") out.push("10");
+          else if (tok === "A") out.push("A");
+          else if (tok === "1") out.push("A");
+          else out.push(tok);
+        }
+        return out.map(normalizeFace).filter(Boolean);
+      }
+
+      /* ===== Expose to buttons (window) ===== */
+      window.openSettings = openSettings;
+      window.closeSettings = closeSettings;
+      window.editDecks = editDecks;
+      window.editUnit = editUnit;
+      window.onPenSlide = onPenSlide;
+      window.presetPen = presetPen;
+      window.setAutoLearn = setAutoLearn;
+      window.toggleI18 = toggleI18;
+      window.toggleInsurance = toggleInsurance;
+      window.onSeenSlide = onSeenSlide;
+      window.setSeenRate = setSeenRate;
+      window.backupExport = backupExport;
+      window.backupImport = backupImport;
+      window.resetAll = resetAll;
+
+      window.press = press;
+      window.undoOne = undoOne;
+      window.softToggleTarget = softToggleTarget;
+      window.markUnknown = markUnknown;
+      window.toggleLock = toggleLock;
+      window.newShoe = newShoe;
+      window.nextHand = nextHand;
+      window.playerStand = playerStand;
+      window.toggleVoice = toggleVoice;
+
+      /* ===== Init ===== */
+      (function init() {
+        load();
+        updateUI();
+        calcDecision();
+        if (speechSupported()) {
+          initSpeech();
+        }
+      })();
+    </script>
+  </body>
+</html>
